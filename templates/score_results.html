@@ -1,0 +1,20 @@
+{{if not .Results}}
+<p><em>No groups configured. <a href="/groups/new">Create one</a> first.</em></p>
+{{else}}
+<h4>Results</h4>
+<table class="striped">
+    <thead><tr><th>Group</th><th>Combined</th><th>Keyword</th><th>Centroid</th><th>Matched</th><th>Fired</th></tr></thead>
+    <tbody>
+    {{range .Results}}
+    <tr>
+        <td><strong>{{.Group.Name}}</strong> <small>(thr {{printf "%.2f" .Group.Threshold}})</small></td>
+        <td><strong>{{printf "%.3f" .Combined}}</strong></td>
+        <td>{{printf "%.3f" .Keyword}}</td>
+        <td>{{printf "%.3f" .Centroid}}</td>
+        <td><small>{{range $i, $w := .MatchedWords}}{{if $i}}, {{end}}{{$w}}{{end}}</small></td>
+        <td>{{if .Fired}}<mark>fired</mark>{{if not .Group.WebhookURL}} <small>(no URL set)</small>{{end}}{{else}}—{{end}}</td>
+    </tr>
+    {{end}}
+    </tbody>
+</table>
+{{end}}

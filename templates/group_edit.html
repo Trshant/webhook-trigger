@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Group</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.11" integrity="sha384-0gxUXCCR8yv9FM2b+U3FDbsKthCI66oH5IA9fHppQq9DDMHuMauqq1ZHBpJxQ0J0" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="container"><nav><ul><li><a href="/groups">← groups</a></li></ul></nav><h2>Edit Group</h2></header>
+<main class="container">
+    <form hx-put="/groups/{{.Group.ID}}" hx-swap="none">
+        <fieldset>
+            <label>Group name
+                <input type="text" name="name" required value="{{.Group.Name}}">
+            </label>
+            <label>Webhook URL (optional)
+                <input type="url" name="webhook_url" value="{{.Group.WebhookURL}}" placeholder="https://example.com/hook">
+            </label>
+            <label>Threshold (0.0 – 1.0)
+                <input type="number" name="threshold" step="0.01" min="0" max="1" value="{{printf "%.2f" .Group.Threshold}}">
+            </label>
+        </fieldset>
+
+        <h4>Current words (uncheck to remove)</h4>
+        {{if not .Group.Words}}
+            <p><em>This group has no words.</em></p>
+        {{else}}
+        <table class="striped">
+            <thead><tr><th>Keep</th><th>Word</th></tr></thead>
+            <tbody>
+            {{range .Group.Words}}
+            <tr>
+                <td><input type="checkbox" name="words[]" value="{{.}}" checked></td>
+                <td>{{.}}</td>
+            </tr>
+            {{end}}
+            </tbody>
+        </table>
+        {{end}}
+
+        <label>Add words (commas, spaces, or one per line)
+            <textarea name="add_words" rows="3" placeholder="new1, new2, new3"></textarea>
+        </label>
+
+        <input type="submit" value="Save changes">
+    </form>
+</main>
+</body>
+</html>

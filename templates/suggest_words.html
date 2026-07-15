@@ -1,0 +1,30 @@
+<form hx-post="/groups" hx-swap="none">
+    <fieldset>
+        <label>Group name
+            <input type="text" name="name" required placeholder="e.g. positive_sentiment">
+        </label>
+        <label>Webhook URL (optional)
+            <input type="url" name="webhook_url" placeholder="https://example.com/hook">
+        </label>
+        <label>Threshold (0.0 – 1.0)
+            <input type="number" name="threshold" step="0.01" min="0" max="1" value="{{printf "%.2f" .Threshold}}">
+        </label>
+    </fieldset>
+
+    <h4>Words (uncheck any you don't want)</h4>
+    <p><small>Seed: <strong>{{.Seed}}</strong></small></p>
+    <table class="striped">
+        <thead><tr><th>Include</th><th>Word</th><th>Similarity</th></tr></thead>
+        <tbody>
+        {{range .Suggestions}}
+        <tr>
+            <td><input type="checkbox" name="words[]" value="{{.Word}}" checked></td>
+            <td>{{.Word}}</td>
+            <td>{{printf "%.3f" .Score}}</td>
+        </tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    <input type="submit" value="Save group">
+</form>

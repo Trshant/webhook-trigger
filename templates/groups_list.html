@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Word Groups</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.11" integrity="sha384-0gxUXCCR8yv9FM2b+U3FDbsKthCI66oH5IA9fHppQq9DDMHuMauqq1ZHBpJxQ0J0" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="container"><nav><ul><li><a href="/">← home</a></li></ul></nav><h2>Word Groups</h2></header>
+<main class="container">
+    <p><a href="/groups/new" role="button">+ New group</a></p>
+    {{if not .Groups}}
+        <p><em>No groups yet. Create one to get started.</em></p>
+    {{else}}
+    <table class="striped">
+        <thead><tr><th>Name</th><th>Words</th><th>Threshold</th><th>Webhook</th><th></th></tr></thead>
+        <tbody>
+        {{range .Groups}}
+        <tr id="group-{{.ID}}">
+            <td><strong>{{.Name}}</strong></td>
+            <td><small>{{range $i, $w := .Words}}{{if $i}}, {{end}}{{$w}}{{end}}</small></td>
+            <td>{{printf "%.2f" .Threshold}}</td>
+            <td><small>{{if .WebhookURL}}{{.WebhookURL}}{{else}}<em>(none)</em>{{end}}</small></td>
+            <td>
+                <a href="/groups/{{.ID}}/edit" role="button" class="outline">Edit</a>
+                <button class="secondary outline"
+                       hx-delete="/groups/{{.ID}}"
+                       hx-target="#group-{{.ID}}"
+                       hx-swap="outerHTML"
+                       hx-confirm="Delete group {{.Name}}?">Delete</button>
+            </td>
+        </tr>
+        {{end}}
+        </tbody>
+    </table>
+    {{end}}
+</main>
+</body>
+</html>

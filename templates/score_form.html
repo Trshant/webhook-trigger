@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Score Document</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.11" integrity="sha384-0gxUXCCR8yv9FM2b+U3FDbsKthCI66oH5IA9fHppQq9DDMHuMauqq1ZHBpJxQ0J0" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="container"><nav><ul><li><a href="/">← home</a></li></ul></nav><h2>Score Document</h2></header>
+<main class="container">
+    <p>Paste a document below. It will be scored against every saved word group; any group whose combined score crosses its threshold will trigger its webhook.</p>
+    <form hx-post="/score" hx-target="#score-response">
+        <label>Document
+            <textarea name="document" rows="10" placeholder="Paste text here..." required></textarea>
+        </label>
+        <input type="submit" value="Score and fire">
+    </form>
+    <div id="score-response"></div>
+</main>
+</body>
+</html>

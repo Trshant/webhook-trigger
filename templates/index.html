@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Glove → Webhook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.11" integrity="sha384-0gxUXCCR8yv9FM2b+U3FDbsKthCI66oH5IA9fHppQq9DDMHuMauqq1ZHBpJxQ0J0" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="container"><h2>Glove → Webhook</h2></header>
+<main class="container">
+    <p>Build named word groups from a seed term using Word2Vec, then score incoming documents against every group. Webhooks fire for groups whose score exceeds the configured threshold.</p>
+    <article>
+        <h3>Word Groups</h3>
+        <p><a href="/groups" role="button">Manage groups</a> <a href="/groups/new" role="button" class="secondary">New group</a></p>
+    </article>
+    <article>
+        <h3>Process Document</h3>
+        <p><a href="/score" role="button">Score a document</a></p>
+    </article>
+</main>
+</body>
+</html>
