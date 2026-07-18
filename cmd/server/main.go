@@ -43,7 +43,7 @@ func main() {
 		log.Fatalf("parsing templates: %v", err)
 	}
 
-	router := handlers.NewRouter(model, idf, s, dispatcher, tmpl, *alpha)
+	router := handlers.NewRouter(model, idf, s, dispatcher, tmpl, *alpha, envOr("GLOVE_API", "https://glove-similarity-service-453262152384.europe-north1.run.app"))
 
 	addr := ":" + *port
 	log.Printf("listening on http://localhost%s", addr)

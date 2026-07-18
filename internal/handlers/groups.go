@@ -1,10 +1,16 @@
 package handlers
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"glove/internal/store"
 	"glove/internal/word2vec"
@@ -29,6 +35,65 @@ func parseWordList(text string) []string {
 		out = append(out, t)
 	}
 	return out
+}
+
+// gloveSimilarResponse is the raw JSON payload returned by the remote API.
+type gloveSimilarResponse struct {
+	Target    []string `json:"target"`
+	NotFound  []string `json:"not_found"`
+	Similar   []gloveWord `json:"similar"`
+}
+
+type gloveWord struct {
+	Word     string  `json:"word"`
+	Distance float64 `json:"distance"`
+}
+
+// fetchSimilarWords calls the remote Glove API and maps L2 distance to a 0–1 score.
+func (h *handler) fetchSimilarWords(ctx context.Context, seed string, limit int) ([]suggestion, error) {
+	tokens := word2vec.Tokenize(seed)
+	if len(tokens) == 0 {
+		return nil, nil
+	}
+
+	body, err := json.Marshal(map[string]interface{}{"words": tokens, "limit": limit})
+	if err != nil {
+		return nil, err
+	}
+
+	client := http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Post(h.gloveAPI+"/similarity", "application/json", bytes.NewReader(body))
+	if err != nil {
+		return nil, fmt.Errorf("API request failed: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("API returned %d: %s", resp.StatusCode, string(b))
+	}
+
+	var gql gloveSimilarResponse
+	if err := json.NewDecoder(resp.Body).Decode(&gql); err != nil {
+		return nil, fmt.Errorf("json decode: %w", err)
+	}
+
+	// Return a clear error if the user's seed is completely unknown.
+	if len(gql.NotFound) == len(tokens) {
+		return nil, fmt.Errorf("none of the seed words are in the model vocabulary: %s", strings.Join(gql.NotFound, ", "))
+	}
+
+	out := make([]suggestion, 0, len(gql.Similar))
+	for i, w := range gql.Similar {
+		// Map L2 distance to cosine-similarity space (0~1). Distance 0 → 1.0, distance ∞ → 0.0.
+		score := 1.0 / (1.0 + w.Distance)
+		out = append(out, suggestion{
+			Index: i,
+			Word:  w.Word,
+			Score: score,
+		})
+	}
+	return out, nil
 }
 
 func (h *handler) index(w http.ResponseWriter, r *http.Request) {
@@ -85,32 +150,24 @@ func (h *handler) groupSuggest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// OOV check before MostSimilar so we can surface a clear message.
-	var oov []string
-	for _, t := range tokens {
-		if _, ok := h.model.Vocab.Index[t]; !ok {
-			oov = append(oov, t)
-		}
+	// Fetch suggestions from the remote GloVe API.
+	similar, err := h.fetchSimilarWords(r.Context(), seed, 20)
+	if err != nil {
+		log.Printf("api suggest: %v", err)
+		h.render(w, "suggest_error.html", suggestErr{Message: err.Error()})
+		return
 	}
-	if len(oov) == len(tokens) {
-		h.render(w, "suggest_error.html", suggestErr{
-			Message: "None of the seed words are in the model vocabulary: " + strings.Join(oov, ", "),
-		})
+	if len(similar) == 0 {
+		h.render(w, "suggest_error.html", suggestErr{Message: "The API returned no suggestions for this seed."})
 		return
 	}
 
-	similar := h.model.GetSimilarWords(tokens, nil, 20, true)
 	data := suggestData{
 		Seed:      seed,
 		Threshold: defaultThreshold,
 	}
-	for i, ws := range similar {
-		data.Suggestions = append(data.Suggestions, suggestion{
-			Index: i,
-			Word:  ws.Word,
-			Score: ws.Score,
-		})
-	}
+	data.Suggestions = append(data.Suggestions, similar...)
+
 	// Always include the seed tokens themselves as pre-checked options at the top.
 	preexisting := map[string]bool{}
 	for _, s := range data.Suggestions {

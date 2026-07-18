@@ -20,6 +20,7 @@ type handler struct {
 	dispatcher *webhook.Dispatcher
 	tmpl       *template.Template
 	alpha      float64
+	gloveAPI   string
 }
 
 func NewRouter(
@@ -29,6 +30,7 @@ func NewRouter(
 	d *webhook.Dispatcher,
 	tmpl *template.Template,
 	alpha float64,
+	gloveAPI string,
 ) chi.Router {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
@@ -41,6 +43,7 @@ func NewRouter(
 		dispatcher: d,
 		tmpl:       tmpl,
 		alpha:      alpha,
+		gloveAPI:   gloveAPI,
 	}
 
 	r.Get("/", h.index)
