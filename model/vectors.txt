@@ -1,0 +1,1 @@
+/home/trshant/glove/case_data/IMDB/vectors.txt
