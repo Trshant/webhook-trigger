@@ -1,0 +1,54 @@
+[
+  {
+    "id": "0003",
+    "title": "Go stdlib + chi + modernc SQLite + htmx, minimal dependencies",
+    "status": "accepted",
+    "level": "tooling",
+    "date": "2026-12-08",
+    "supersedes": [],
+    "depends_on": [],
+    "refines": [
+      "0001"
+    ],
+    "affects": [
+      "go.mod",
+      "go.sum",
+      "templates/",
+      "Dockerfile.project"
+    ],
+    "tags": [
+      "dependencies",
+      "go"
+    ],
+    "summary": "Go 1.25 with chi v5 routing, pure-Go modernc.org/sqlite (no cgo), html/template + htmx 1.9.11 and Pico CSS from CDN; gofmt and go vet are the lint; no new dependency without a reason.",
+    "brief": "Go 1.25 + chi + modernc sqlite (no cgo) + html/template/htmx; gofmt+vet; no new deps casually",
+    "spec": []
+  },
+  {
+    "id": "0004",
+    "title": "Model vectors are mounted at MODEL_DIR, not committed",
+    "status": "accepted",
+    "level": "tooling",
+    "date": "2026-12-08",
+    "supersedes": [],
+    "depends_on": [],
+    "refines": [
+      "0002"
+    ],
+    "affects": [
+      "model/",
+      "cmd/server/main.go",
+      "Dockerfile.project"
+    ],
+    "tags": [
+      "model",
+      "deploy"
+    ],
+    "summary": "vectors.txt and vocab_freq.json are provided by mounting a directory at MODEL_DIR; the committed symlinks into /home/trshant/glove/... are a local-machine artefact, not the delivery mechanism.",
+    "brief": "Model files: mount at MODEL_DIR (vectors.txt + vocab_freq.json); never commit vectors",
+    "spec": [],
+    "terms": [
+      "Model"
+    ]
+  }
+]

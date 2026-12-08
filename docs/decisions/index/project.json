@@ -1,0 +1,28 @@
+[
+  {
+    "id": "0001",
+    "title": "Glove to Webhook: scope and non-negotiables",
+    "status": "accepted",
+    "level": "project",
+    "date": "2026-12-08",
+    "supersedes": [],
+    "depends_on": [],
+    "refines": [],
+    "affects": [
+      "**"
+    ],
+    "tags": [
+      "scope"
+    ],
+    "summary": "Glove → Webhook is one Go process with SQLite: build Groups from a Seed via suggestions, score documents against all Groups, Fire webhooks above threshold; minimal dependencies win ties.",
+    "brief": "Scope: one Go process + SQLite; groups→score docs→fire webhooks; minimal deps win ties",
+    "spec": [],
+    "terms": [
+      "Group",
+      "Seed",
+      "Suggestion",
+      "Fire",
+      "Model"
+    ]
+  }
+]

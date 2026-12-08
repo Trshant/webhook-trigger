@@ -1,0 +1,15 @@
+# Decision levels, broadest first. `refines` must always point to a broader
+# level. Rename, add or remove levels to fit the project; devctx reads this file.
+levels:
+  - name: project
+    description: Goals, constraints, scope, non-negotiables.
+    example: Must run on Azure in EU regions only.
+  - name: architecture
+    description: System shape, service boundaries, data flow, data stores.
+    example: Auth is centralised in the identity provider; services never store passwords.
+  - name: tooling
+    description: Frameworks, libraries, CI/CD, infrastructure tools.
+    example: Deploy with Helm + ArgoCD.
+  - name: code
+    description: Patterns, conventions, module-level choices.
+    example: Token refresh lives in one shared client, retried with backoff.

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "0002",
+    "title": "Local scoring, remote suggestions, best-effort webhooks",
+    "status": "accepted",
+    "level": "architecture",
+    "date": "2026-12-08",
+    "supersedes": [],
+    "depends_on": [],
+    "refines": [
+      "0001"
+    ],
+    "affects": [
+      "cmd/server/",
+      "internal/handlers/",
+      "internal/scorer/",
+      "internal/webhook/",
+      "internal/store/"
+    ],
+    "tags": [
+      "architecture",
+      "scoring",
+      "webhook"
+    ],
+    "summary": "Suggestions come only from the remote GloVe API; scoring runs locally on the Model (TF-IDF keyword + centroid cosine, blended by alpha); webhooks are fire-and-forget via a bounded queue, no retries.",
+    "brief": "Suggest→remote GloVe API; score→local Model; webhooks fire-and-forget, bounded queue, no retry",
+    "spec": [],
+    "terms": [
+      "Model",
+      "GloVe API",
+      "Suggestion",
+      "Keyword score",
+      "Centroid score",
+      "Combined score",
+      "Fire"
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+# Build output and runtime state (already-tracked copies are removed in a follow-up)
+/glove_server
+/groups.db
+/groups.db-shm
+/groups.db-wal

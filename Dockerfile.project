@@ -1,0 +1,11 @@
+FROM codeberg.org/trshant/weaverdeck-it:0.1.0
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/*
+# Go version from go.mod (go 1.25.0); Debian's golang package is too old.
+ARG GO_VERSION=1.25.0
+RUN arch="$(dpkg --print-architecture)" \
+ && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${arch}.tar.gz" | tar -C /usr/local -xz
+ENV PATH=/usr/local/go/bin:/home/claude/go/bin:$PATH
+USER claude
+EXPOSE 8001
